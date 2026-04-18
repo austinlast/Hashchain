@@ -1,0 +1,59 @@
+import hashlib
+import os
+
+# This function gets a Files Sha-1 Hash
+def hash_file(filepath):
+    sha1 = hashlib.sha1()
+    with open(filepath, 'rb') as f:
+        while chunk := f.read(4096):
+            sha1.update(chunk)
+    # returns hash as a string 
+    return sha1.hexdigest()
+
+# This function combines the hashes into pairs and hashes again 
+def combine_hashes(hashes):
+    new_hashes = []
+    i = 0
+
+    while i < len(hashes):
+        if i + 1 < len(hashes):
+            combined = hashes[i] + hashes[i+1]
+        else:
+            combined = hashes[i]
+
+        new_hash = hashlib.sha1(combined.encode()).hexdigest()
+        new_hashes.append(new_hash)
+        i += 2
+        
+    return new_hashes
+
+# This function computes the top hash 
+def top_hash(file_list):
+    hashes = []
+
+    for f in file_list:
+        if not os.path.exists(f):
+            print(f"File not found: {f}")
+            return None
+        hashes.append(hash_file(f))
+
+    
+    print("Initial file hashes:")
+    for i, h in enumerate(hashes):
+        print(f"H{i+1}: {h}")
+
+    level = 1
+    while len(hashes) > 1:
+        print(f"\nLevel {level} hashes: {hashes}")
+        hashes = combine_hashes(hashes)
+        level += 1
+    # Returns Top Hash
+    return hashes[0]
+
+# This is main where we give the files we want to hash and the Top Hash is printed 
+if __name__ == "__main__":
+    files = ["L1.txt", "L2.txt", "L3.txt", "L4.txt"]
+
+    top_hash = top_hash(files)
+    if top_hash:
+        print("\nTop Hash:", top_hash)
